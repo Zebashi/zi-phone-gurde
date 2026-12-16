@@ -18,10 +18,23 @@ public class CaptureService extends Service {
             File front = capture(Camera.CameraInfo.CAMERA_FACING_FRONT, "front");
             File back = capture(Camera.CameraInfo.CAMERA_FACING_BACK, "back");
             Prefs prefs = new Prefs(this);
+            String result = "Photos: front " + (front != null ? "YES" : "NO")
+                    + ", back " + (back != null ? "YES" : "NO") + ". ";
             if (prefs.ready()) {
-                try { MailSender.send(prefs.email(), prefs.pw(), attempts, front, back); }
-                catch (Exception e){ Log.e(TAG, "mail failed", e); }
+                try {
+                    MailSender.send(prefs.email(), prefs.pw(), attempts, front, back);
+                    result += "Email: SENT to " + prefs.email();
+                } catch (Exception e){
+                    Log.e(TAG, "mail failed", e);
+                    result += "Email ERROR: " + e.getMessage();
+                }
+            } else {
+                result += "Email not saved.";
             }
+            prefs.setLast(result + "\n" + new java.util.Date());
+            final String toast = result;
+            new Handler(Looper.getMainLooper()).post(() ->
+                    android.widget.Toast.makeText(this, toast, android.widget.Toast.LENGTH_LONG).show());
             stopForeground(true); stopSelf();
         }).start();
         return START_NOT_STICKY;

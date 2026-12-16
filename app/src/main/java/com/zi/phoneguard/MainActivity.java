@@ -64,6 +64,7 @@ public class MainActivity extends Activity {
         boolean cam = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
         status.setText("\nEmail saved: " + (prefs.ready() ? "YES" : "NO") +
             "\nCamera allowed: " + (cam ? "YES" : "NO") +
-            "\nDevice admin: " + (admin ? "YES" : "NO"));
+            "\nDevice admin: " + (admin ? "YES" : "NO") +
+            (prefs.last().isEmpty() ? "" : "\n\nLast test:\n" + prefs.last()));
     }
 }
